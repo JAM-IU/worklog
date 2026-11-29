@@ -25,6 +25,9 @@ pub struct Settings {
     /// 周会复盘纪要（粘贴周会纪要文本，用于周报「本周感悟」章节）
     #[serde(default)]
     pub weekly_review_notes: String,
+    /// 周会复盘纪要链接（每行一个：飞书文档/妙记链接，生成周报时自动解析）
+    #[serde(default)]
+    pub weekly_review_link: String,
     /// 历史日报/周报参考样本（知识沉淀）：供大模型学习写作风格与颗粒度
     #[serde(default)]
     pub reference_samples: String,
@@ -169,6 +172,7 @@ impl Default for Settings {
             report_template: DEFAULT_REPORT_TEMPLATE.into(),
             weekly_template: DEFAULT_WEEKLY_TEMPLATE.into(),
             weekly_review_notes: String::new(),
+            weekly_review_link: String::new(),
             reference_samples: String::new(),
             work_directions: default_work_directions(),
             feishu_enabled: true,

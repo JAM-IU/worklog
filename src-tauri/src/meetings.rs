@@ -132,6 +132,11 @@ fn extract_summary(content: &str) -> String {
     body
 }
 
+/// 对外共享：按链接解析会议/纪要内容（妙记 /minutes/ 链接或飞书文档链接）
+pub fn fetch_meeting_by_link(link: &str) -> Result<String, String> {
+    fetch_one(link)
+}
+
 fn fetch_one(link: &str) -> Result<String, String> {
     if link.contains("/minutes/") {
         let token = link

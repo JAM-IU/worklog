@@ -324,12 +324,36 @@ pub fn generate_weekly_report(week_start: &str) -> Result<String, String> {
              绝不出现把“{user_name}”当第三方的表述。",
         )
     };
-    let review_block = if s.weekly_review_notes.trim().is_empty() {
+    // 周会复盘素材：手动粘贴的文字 + 链接自动解析（妙记/飞书文档）
+    let mut review_text = String::new();
+    if !s.weekly_review_notes.trim().is_empty() {
+        review_text.push_str(s.weekly_review_notes.trim());
+    }
+    for line in s.weekly_review_link.lines() {
+        let link = line.trim();
+        if link.is_empty() {
+            continue;
+        }
+        match crate::meetings::fetch_meeting_by_link(link) {
+            Ok(t) => {
+                if !t.trim().is_empty() {
+                    if !review_text.is_empty() {
+                        review_text.push_str("\n\n");
+                    }
+                    review_text.push_str(&t);
+                }
+            }
+            Err(e) => {
+                config::log_line(&format!("周会复盘纪要链接解析失败（{link}）：{e}"));
+            }
+        }
+    }
+    let review_block = if review_text.trim().is_empty() {
         String::new()
     } else {
         format!(
             "\n\n【周会复盘纪要（写“三、本周感悟”的唯一素材：基于它写本周感悟——做得好的、要改进的、对下阶段的启发；禁止编造纪要里没有的内容）】\n{}",
-            s.weekly_review_notes.trim()
+            review_text.trim()
         )
     };
     let prompt = format!(
