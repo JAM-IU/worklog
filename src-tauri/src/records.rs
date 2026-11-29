@@ -233,10 +233,12 @@ pub fn digest_from_items_cap(items: &[&Record], cap: usize) -> String {
         }
     };
     let mut seen = std::collections::HashSet::new();
+    // 相似合并索引：同方向+同事件类型+归一化摘要前缀一致 → 视为同一件事的不同快照，
+    // 只保留最新一条并带上最新进展，避免日报变成同一天的流水线式割裂。
+    let mut merged: std::collections::HashMap<String, usize> = std::collections::HashMap::new();
     let mut segs: Vec<String> = Vec::new();
     for r in items {
-        // 截图采集会连续得到相同任务但进展字段略有变化；按“分类 + 摘要”去重，
-        // 避免同一件事被连续快照展开成多条。真正不同的任务仍会保留。
+        // 精确去重：完全相同的分类 + 摘要只出现一次
         let key = format!("{}|{}", r.activity, r.summary.trim())
             .split_whitespace()
             .collect::<Vec<_>>()
@@ -245,7 +247,6 @@ pub fn digest_from_items_cap(items: &[&Record], cap: usize) -> String {
         if key.is_empty() || !seen.insert(key) {
             continue;
         }
-        stat_of(&r.event_type);
         let hm: String = r.ts.chars().skip(11).take(5).collect();
         let ev = event_label(&r.event_type);
         let mut seg = if ev == "其他" {
@@ -259,7 +260,25 @@ pub fn digest_from_items_cap(items: &[&Record], cap: usize) -> String {
         if !r.todo.trim().is_empty() {
             seg.push_str(&format!("｜待办：{}", r.todo.trim()));
         }
-        segs.push(seg);
+        // 相似合并键：归一化摘要前 14 字（同方向、同类型、同开头 = 同一件事）
+        let norm: String = r
+            .summary
+            .chars()
+            .filter(|c| !c.is_whitespace() && !matches!(c, '，' | '。' | '、' | '；' | '：' | '！' | '？' | '（' | '）' | '-' | '—'))
+            .take(14)
+            .collect::<String>()
+            .to_lowercase();
+        let mkey = format!("{}|{}|{}", r.activity, r.event_type, norm);
+        if let Some(&idx) = merged.get(&mkey) {
+            // 同一件事的新快照：用新的时间与最新进展覆盖旧行
+            if let Some(old) = segs.get_mut(idx) {
+                *old = seg;
+            }
+        } else {
+            merged.insert(mkey, segs.len());
+            segs.push(seg);
+        }
+        stat_of(&r.event_type);
     }
     let stat_line: Vec<String> = stats
         .iter()
