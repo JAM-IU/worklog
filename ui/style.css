@@ -253,3 +253,7 @@ canvas { width: 100%; height: 220px; display: block; }
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-thumb { background: #d6d9e6; border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: #bcc1d6; }
+
+/* 周报页：周会复盘纪要粘贴框 */
+.review-card { margin-bottom: 14px; }
+.review-card textarea { width: 100%; resize: vertical; line-height: 1.7; }

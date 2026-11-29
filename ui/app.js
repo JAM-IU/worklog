@@ -44,7 +44,14 @@ function switchView(name) {
   if (name === 'overview') refreshOverview();
   if (name === 'today') refreshDayList();
   if (name === 'report') refreshReportDates().then(d => { loadReport(d, false); refreshEventPick(d); });
-  if (name === 'weekly') refreshWeeks().then(w => loadWeekly(w, false));
+  if (name === 'weekly') {
+    refreshWeeks().then(w => loadWeekly(w, false));
+    // 打开周报页时把已保存的周会复盘纪要显示出来
+    invoke('get_settings').then(s => {
+      const box = document.getElementById('weeklyReviewBox');
+      if (box) box.value = s.weekly_review_notes || '';
+    }).catch(() => {});
+  }
   if (name === 'stats') refreshStats();
 }
 
@@ -752,7 +759,13 @@ function init() {
     }
   });
 
-  document.getElementById('genWeeklyBtn').addEventListener('click', () => {
+  document.getElementById('genWeeklyBtn').addEventListener('click', async () => {
+    // 生成周报前先保存周会复盘纪要（用于「本周感悟」）
+    const box = document.getElementById('weeklyReviewBox');
+    if (box && settings) {
+      settings.weekly_review_notes = box.value;
+      await invoke('save_settings', { settings }).catch(() => {});
+    }
     loadWeekly(document.getElementById('weekSelect').value, true);
   });
   document.getElementById('weekSelect').addEventListener('change', (e) => loadWeekly(e.target.value, false));
