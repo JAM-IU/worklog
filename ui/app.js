@@ -581,6 +581,7 @@ async function loadSettings() {
   document.getElementById('setMeetingNotes').value = s.meeting_notes || '';
   document.getElementById('setTemplate').value = s.report_template || '';
   document.getElementById('setWeeklyTemplate').value = s.weekly_template || '';
+  document.getElementById('setWeeklyReview').value = s.weekly_review_notes || '';
   document.getElementById('setReference').value = s.reference_samples || '';
   document.getElementById('setDirections').value = (s.work_directions || []).join('\n');
   await refreshRefStats();
@@ -633,6 +634,7 @@ async function saveSettings() {
     s.meeting_notes = document.getElementById('setMeetingNotes').value;
     s.report_template = document.getElementById('setTemplate').value;
     s.weekly_template = document.getElementById('setWeeklyTemplate').value;
+    s.weekly_review_notes = document.getElementById('setWeeklyReview').value;
     s.reference_samples = document.getElementById('setReference').value;
     s.work_directions = document.getElementById('setDirections').value.split('\n').map(x => x.trim()).filter(Boolean);
     await invoke('save_settings', { settings: s });
