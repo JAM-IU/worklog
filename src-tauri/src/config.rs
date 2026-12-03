@@ -206,8 +206,14 @@ pub fn exe_dir() -> PathBuf {
         .unwrap_or_else(|| PathBuf::from("."))
 }
 
+/// 数据目录固定在用户目录（%APPDATA%\WorkLog\data），与 exe 所在位置无关：
+/// 无论从哪一份 worklog.exe 启动（便携版、构建目录、快捷方式），
+/// 看到的都是同一份记录，避免“换了个 exe 记录就没了”。
 pub fn data_dir() -> PathBuf {
-    let d = exe_dir().join("data");
+    let base = std::env::var_os("APPDATA")
+        .map(PathBuf::from)
+        .unwrap_or_else(exe_dir);
+    let d = base.join("WorkLog").join("data");
     let _ = std::fs::create_dir_all(&d);
     d
 }

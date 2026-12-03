@@ -1,0 +1,2 @@
+cargo:rustc-link-search=native=D:\main\worklog-rs\target-alt\release\build\webview2-com-sys-8e2e88062e85f692\out\x64
+cargo:rustc-link-lib=advapi32
